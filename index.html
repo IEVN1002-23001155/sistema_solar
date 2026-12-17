@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sistema Solar 3D · Vista Explosionada</title>
+<meta name="description" content="Explorador 3D interactivo del Sistema Solar con Three.js: texturas procedurales, vista explosionada, anatomía interna de los astros, comparador de tamaños y modo presentación. Bilingüe ES/EN.">
+<meta name="keywords" content="sistema solar, solar system, three.js, webgl, 3d, planetas, astronomía, vista explosionada, exploded view, educación">
+<meta name="author" content="Tu Nombre">
+<meta name="theme-color" content="#03050b">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+<!-- Open Graph / redes sociales. Cambia TU-USUARIO por tu usuario de GitHub al publicar. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sistema Solar 3D · Vista Explosionada">
+<meta property="og:description" content="Explora el Sistema Solar en 3D: despiece técnico, anatomía interna de cada astro, comparador de tamaños y modo proyector.">
+<meta property="og:image" content="https://TU-USUARIO.github.io/solar-system-3d-exploded/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://TU-USUARIO.github.io/solar-system-3d-exploded/">
+<meta property="og:locale" content="es_MX">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sistema Solar 3D · Vista Explosionada">
+<meta name="twitter:description" content="Explorador 3D interactivo del Sistema Solar con vista explosionada y anatomía de los astros.">
+<meta name="twitter:image" content="https://TU-USUARIO.github.io/solar-system-3d-exploded/assets/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Sistema Solar 3D · Vista Explosionada",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (WebGL)",
+  "inLanguage": ["es", "en"],
+  "description": "Explorador 3D interactivo del Sistema Solar con vista explosionada, anatomía interna y comparador de tamaños."
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body class="booting">
+
+<div id="loader">
+  <div class="ld">
+    <div class="ld-orrery">
+      <span class="ld-sun"></span>
+      <span class="ld-ring r1"><i></i></span>
+      <span class="ld-ring r2"><i></i></span>
+      <span class="ld-ring r3"><i></i></span>
+    </div>
+    <h1 id="ldTitle">Sistema Solar</h1>
+    <p class="ld-sub" id="ldSub">Explorador interactivo 3D</p>
+    <div class="ld-bar"><span id="ldFill"></span></div>
+    <p id="ldText" class="ld-status">Inicializando motor gráfico…</p>
+  </div>
+</div>
+
+<div id="scene"></div>
+<div id="flash"></div>
+
+<header class="ui brand hideable">
+  <div class="brand-mark"></div>
+  <div>
+    <h1 data-i18n="title">Sistema Solar</h1>
+    <p data-i18n="brandSub">Explorador interactivo</p>
+  </div>
+</header>
+
+<nav class="ui top-actions hideable">
+  <button id="btnTour" class="btn primary" data-i18n-title="tour">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor" stroke="none"/></svg>
+    <span class="txt" id="btnTourTxt">Recorrido</span>
+  </button>
+  <button id="btnReset" class="btn" data-i18n-title="overviewTip">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2"/><path d="M12 2.5v2M12 19.5v2"/></svg>
+    <span class="txt" data-i18n="overview">Vista general</span>
+  </button>
+  <span class="tsep"></span>
+  <button id="btnCompare" class="btn icon" data-i18n-title="compare">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7.5" cy="14" r="4.5"/><circle cx="17.5" cy="15.5" r="2.8"/><path d="M3 20.5h18"/></svg>
+  </button>
+  <button id="btnShot" class="btn icon" data-i18n-title="capture">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>
+  </button>
+  <button id="btnAudio" class="btn icon" data-i18n-title="audioTip">
+    <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+    <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+  </button>
+  <div class="seg" id="langSeg" role="group" data-i18n-title="langTip">
+    <button data-lang="es">ES</button><button data-lang="en">EN</button>
+  </div>
+  <button id="btnProjector" class="btn icon" data-i18n-title="projector">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+  </button>
+</nav>
+
+<aside id="bodies" class="ui panel glass hideable">
+  <div class="panel-head">
+    <span data-i18n="bodies">Astros</span>
+    <button id="btnBodies" class="collapse-btn" aria-label="Contraer / Collapse">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </div>
+  <div class="coll"><div><ul id="bodyList" class="body-list"></ul></div></div>
+</aside>
+
+<aside id="xp" class="ui xp glass hideable">
+  <div class="panel-head">
+    <span data-i18n="explodeTitle">Vista explosionada</span>
+    <button id="btnXpColl" class="collapse-btn" aria-label="Contraer / Collapse">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </div>
+  <div class="coll"><div>
+    <div class="xp-tabs">
+      <button id="xpSys" class="xp-tab active" data-i18n="modeSystem">Sistema</button>
+      <button id="xpAna" class="xp-tab" data-i18n="modeAnatomy">Anatomía</button>
+    </div>
+    <p class="xp-target" id="xpTarget"></p>
+    <div class="xp-slider">
+      <input type="range" id="xpRange" min="0" max="100" step="1" value="0" aria-label="Despiece / Explode">
+      <output id="xpVal">0%</output>
+    </div>
+    <button id="xpToggle" class="btn wide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      <span id="xpToggleTxt">Separar</span>
+    </button>
+  </div></div>
+</aside>
+
+<section id="hud" class="ui hud glass hideable" aria-live="polite">
+  <button id="hudClose" class="hud-close" aria-label="Cerrar / Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <button id="hudBack" class="hud-back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    <span id="hudBackTxt"></span>
+  </button>
+  <div class="hud-head">
+    <div class="hud-orb"></div>
+    <div>
+      <p class="hud-kicker" id="hudType"></p>
+      <h2 id="hudName"></h2>
+    </div>
+  </div>
+  <div class="hud-grid" id="hudGrid"></div>
+  <div class="hud-fact"><span id="hudFactLbl">Dato curioso</span><p id="hudFact"></p></div>
+  <div class="hud-actions" id="hudActions">
+    <button id="hudAnatomy" class="btn sm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
+      <span id="hudAnatomyTxt">Ver anatomía</span>
+    </button>
+    <button id="hudCompare" class="btn sm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7.5" cy="14" r="4.5"/><circle cx="17.5" cy="15.5" r="2.8"/></svg>
+      <span id="hudCompareTxt">Comparar</span>
+    </button>
+  </div>
+  <div class="hud-foot"><span id="hudLiveA"></span><span id="hudLiveB"></span></div>
+  <p class="hud-note" id="hudNote"></p>
+  <div class="hud-progress"><span id="hudProg"></span></div>
+</section>
+
+<div id="tourBadge" class="ui tour-badge glass hideable">
+  <span class="pulse"></span>
+  <span id="tourText"></span>
+  <button id="tourStop" class="chip" data-i18n="stop">Detener</button>
+</div>
+
+<div id="hint" class="ui hint glass hideable hidden" data-i18n="hint"></div>
+
+<footer id="dock" class="ui dock glass hideable">
+  <button id="btnPlay" class="play" aria-label="Play / Pause">
+    <svg id="icoPause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
+    <svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8C8.9 3.9 8 4.4 8 5.2z"/></svg>
+  </button>
+  <div class="dock-more">
+    <div class="speeds" id="speeds"></div>
+    <div class="readout">
+      <small data-i18n="simDate">Fecha simulada</small>
+      <b id="simDate">—</b>
+      <em id="simRate"></em>
+    </div>
+    <div class="vsep"></div>
+    <div class="toggles">
+      <label class="switch" data-i18n-title="orbitsTip"><input type="checkbox" id="tgOrbits" checked><span class="track"><span class="thumb"></span></span><span class="sw-label" data-i18n="orbits">Órbitas</span></label>
+      <label class="switch" data-i18n-title="labelsTip"><input type="checkbox" id="tgLabels" checked><span class="track"><span class="thumb"></span></span><span class="sw-label" data-i18n="labels">Etiquetas</span></label>
+      <label class="switch" data-i18n-title="scaleTip"><input type="checkbox" id="tgScale" checked><span class="track"><span class="thumb"></span></span><span class="sw-label" data-i18n="visualScale">Escala visual</span></label>
+    </div>
+  </div>
+  <button id="btnDock" class="collapse-btn" aria-label="Contraer / Collapse">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+  </button>
+</footer>
+
+<section id="compare" class="ui compare">
+  <div class="cmp-head glass">
+    <h3 data-i18n="compareTitle">Comparador de tamaño</h3>
+    <div class="cmp-pick">
+      <select id="cmpA" aria-label="A"></select>
+      <button id="cmpSwap" class="btn icon sm" data-i18n-title="swap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg>
+      </button>
+      <select id="cmpB" aria-label="B"></select>
+    </div>
+    <button id="cmpClose" class="hud-close" data-i18n-title="close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="cmp-view" id="cmpView"><div id="cmpTags"></div></div>
+  <div class="cmp-foot glass">
+    <p id="cmpText"></p>
+    <div class="cmp-presets" id="cmpPresets"></div>
+  </div>
+</section>
+
+<button id="projExit" class="proj-exit glass">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4"/></svg>
+  <span data-i18n="exitProjector">Salir del modo proyector</span>
+</button>
+
+<div id="toast" class="toast glass" role="status"></div>
+
+<noscript><p class="noscript">Esta aplicación necesita JavaScript y WebGL. · This app requires JavaScript and WebGL.</p></noscript>
+
+<script>
+  (function () {
+    var t = document.getElementById('ldText');
+    var en = /[?&]lang=en/.test(location.search);
+    try { if (!/[?&]lang=es/.test(location.search) && localStorage.getItem('solar-lang') === 'en') en = true; } catch (e) {}
+    if (location.protocol === 'file:') {
+      t.innerHTML = en
+        ? 'This project uses ES modules. Open it from a local server (e.g. <code>npx serve</code> or <code>python3 -m http.server</code>) or publish it on GitHub Pages.'
+        : 'Este proyecto usa módulos ES. Ábrelo desde un servidor local (p. ej. <code>npx serve</code> o <code>python3 -m http.server</code>) o publícalo en GitHub Pages.';
+      t.className = 'ld-status err';
+      return;
+    }
+    setTimeout(function () {
+      if (!window.__solarBoot) {
+        t.textContent = en
+          ? 'Three.js could not be loaded from the CDN. Check your internet connection and reload the page.'
+          : 'No se pudo cargar Three.js desde el CDN. Revisa tu conexión a internet y recarga la página.';
+        t.className = 'ld-status err';
+      }
+    }, 15000);
+  })();
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
